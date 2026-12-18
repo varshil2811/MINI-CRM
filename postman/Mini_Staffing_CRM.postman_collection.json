@@ -1,0 +1,234 @@
+{
+  "info": {
+    "name": "Mini Staffing CRM - Candidate Management API",
+    "_postman_id": "a7b4f18e-91c2-4d30-9f1a-8e3f2e149c10",
+    "description": "REST API collection for the Mini Staffing CRM Candidate Management Module (JWT Auth + Candidate CRUD + Search & Status Filtering).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "candidateId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Login Admin (Saves Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "  pm.collectionVariables.set('token', json.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@minicrm.com\",\n  \"password\": \"Admin@123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Register Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"HR Manager\",\n  \"email\": \"hr@minicrm.com\",\n  \"password\": \"Password@123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "Auth - Get Current Admin",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "Candidates - Create Candidate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data._id) {",
+              "  pm.collectionVariables.set('candidateId', json.data._id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Varshil Patel\",\n  \"email\": \"varshil.test@example.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"appliedPosition\": \"Full Stack Developer\",\n  \"applicationStatus\": \"Applied\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/candidates",
+          "host": ["{{baseUrl}}"],
+          "path": ["candidates"]
+        }
+      }
+    },
+    {
+      "name": "Candidates - Get All Candidates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/candidates",
+          "host": ["{{baseUrl}}"],
+          "path": ["candidates"]
+        }
+      }
+    },
+    {
+      "name": "Candidates - Search & Filter Candidates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/candidates?search=varshil&status=Interview",
+          "host": ["{{baseUrl}}"],
+          "path": ["candidates"],
+          "query": [
+            {
+              "key": "search",
+              "value": "varshil"
+            },
+            {
+              "key": "status",
+              "value": "Interview"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Candidates - Update Candidate Status / Details",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"applicationStatus\": \"Interview\",\n  \"appliedPosition\": \"Senior Full Stack Developer\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/candidates/{{candidateId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["candidates", "{{candidateId}}"]
+        }
+      }
+    },
+    {
+      "name": "Candidates - Delete Candidate",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/candidates/{{candidateId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["candidates", "{{candidateId}}"]
+        }
+      }
+    }
+  ]
+}
